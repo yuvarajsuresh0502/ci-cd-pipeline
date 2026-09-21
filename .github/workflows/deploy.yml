@@ -1,0 +1,32 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t devops-web .
+
+      - name: Test Docker image
+        run: docker run -d --name test-container -p 8080:80 devops-web
+
+      - name: Test application
+        run: |
+          sleep 5
+          curl --fail http://localhost:8080
+
+      - name: Stop test container
+        if: always()
+        run: docker stop test-container || true
